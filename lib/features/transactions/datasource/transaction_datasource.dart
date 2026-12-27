@@ -85,10 +85,14 @@ class TransactionDatasource {
   }
 
   Future<List<TransactionModel>> searchTransactions(String query) async {
+    // Kutip nilai: koma/kurung di kata kunci (mis. "Toko (Pusat)") memecah
+    // sintaks filter or() PostgREST dan membuat request ditolak (400).
+    final escaped = query.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+    final pattern = '"%$escaped%"';
     final response = await _client
         .from(SupabaseTables.transactions)
         .select(_selectWithRelations)
-        .or('payee.ilike.%$query%,notes.ilike.%$query%')
+        .or('payee.ilike.$pattern,notes.ilike.$pattern')
         .order('transaction_date', ascending: false)
         .limit(50);
 
