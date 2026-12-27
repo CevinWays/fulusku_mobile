@@ -10,7 +10,9 @@ import '../../../core/utils/date_formatter.dart';
 class TransactionTile extends StatelessWidget {
   final TransactionModel transaction;
   final VoidCallback? onTap;
-  final VoidCallback? onDelete;
+  /// Menghapus di server; true bila berhasil. Tile menunggu hasilnya sebelum
+  /// hilang, jadi rebuild selama request tidak memicu error Dismissible.
+  final Future<bool> Function()? onDelete;
 
   const TransactionTile({
     super.key,
@@ -85,9 +87,10 @@ class TransactionTile extends StatelessWidget {
             ],
           ),
         );
-        return confirmed ?? false;
+        if (confirmed != true) return false;
+        // Gagal → tile bergeser kembali; berhasil → bloc sudah mengeluarkannya.
+        return onDelete!();
       },
-      onDismissed: (_) => onDelete?.call(),
       child: InkWell(
         onTap: onTap,
         child: Padding(

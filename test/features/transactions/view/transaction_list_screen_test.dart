@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,6 +66,64 @@ void main() {
 
     expect(find.text('Toko 1'), findsOneWidget);
     expect(find.text('Toko 2'), findsOneWidget);
+  });
+
+  Future<void> swipeDelete(WidgetTester tester, String title) async {
+    await tester.drag(find.text(title), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle(); // animasi dismiss selesai sebelum server membalas
+  }
+
+  testWidgets('rebuild while swipe-delete is in flight does not throw',
+      (tester) async {
+    stubLoad(() async => [tx(1), tx(2)]);
+    final pending = Completer<void>();
+    when(() => ds.deleteTransaction(1)).thenAnswer((_) => pending.future);
+    await pumpList(tester);
+
+    await swipeDelete(tester, 'Toko 1');
+    await tester.tap(find.byIcon(Icons.search_rounded)); // rebuild selama request
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Toko 1'), findsNothing);
+    expect(find.text('Toko 2'), findsOneWidget);
+  });
+
+  testWidgets('swipe-delete that fails right away keeps the item', (tester) async {
+    stubLoad(() async => [tx(1), tx(2)]);
+    when(() => ds.deleteTransaction(1)).thenThrow(Exception('offline'));
+    await pumpList(tester);
+
+    await swipeDelete(tester, 'Toko 1');
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Toko 1'), findsOneWidget);
+    expect(find.text('Toko 2'), findsOneWidget);
+  });
+
+  testWidgets('deleting from search results keeps showing search results',
+      (tester) async {
+    stubLoad(() async => [tx(1), tx(2), tx(3)]);
+    when(() => ds.searchTransactions('Toko')).thenAnswer((_) async => [tx(1), tx(2)]);
+    when(() => ds.deleteTransaction(1)).thenAnswer((_) async {});
+    final bloc = await pumpList(tester);
+
+    bloc.add(const SearchTransactions('Toko'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.text('Toko 3'), findsNothing);
+
+    bloc.add(const DeleteTransaction(1));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Toko 1'), findsNothing);
+    expect(find.text('Toko 2'), findsOneWidget);
+    expect(find.text('Toko 3'), findsNothing);
   });
 
   testWidgets('failed initial load shows a retry button', (tester) async {

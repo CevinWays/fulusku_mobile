@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -161,9 +163,11 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                               extra: tx,
                             ),
                             onDelete: () {
+                              final done = Completer<bool>();
                               context
                                   .read<TransactionBloc>()
-                                  .add(DeleteTransaction(tx.id));
+                                  .add(DeleteTransaction(tx.id, done: done));
+                              return done.future;
                             },
                           );
                         },

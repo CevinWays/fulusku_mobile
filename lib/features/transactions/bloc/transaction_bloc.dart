@@ -85,12 +85,19 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   Future<void> _onDelete(DeleteTransaction e, Emitter<TransactionState> emit) async {
     try {
       await _datasource.deleteTransaction(e.transactionId);
-      _cache = _cache.where((t) => t.id != e.transactionId).toList();
-      emit(const TransactionDeleted());
-      emit(TransactionLoaded(_cache));
     } catch (err) {
       emit(TransactionError('Gagal menghapus: $err'));
+      e.done?.complete(false);
+      return;
     }
+    bool keep(TransactionModel t) => t.id != e.transactionId;
+    _cache = _cache.where(keep).toList();
+    // Pertahankan daftar yang sedang tampil (mis. hasil pencarian).
+    final cur = state;
+    final shown = cur is TransactionLoaded ? cur.transactions : _cache;
+    emit(const TransactionDeleted());
+    emit(TransactionLoaded(shown.where(keep).toList()));
+    e.done?.complete(true);
   }
 
   Future<void> _onSearch(SearchTransactions e, Emitter<TransactionState> emit) async {

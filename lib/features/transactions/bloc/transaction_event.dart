@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 
 import '../../../core/constants/enums.dart';
@@ -66,7 +68,11 @@ class AddTransaction extends TransactionEvent {
 
 class DeleteTransaction extends TransactionEvent {
   final int transactionId;
-  const DeleteTransaction(this.transactionId);
+
+  /// Diselesaikan true/false setelah server membalas; dipakai swipe-hapus
+  /// agar tile baru hilang (atau kembali) setelah hasilnya pasti.
+  final Completer<bool>? done;
+  const DeleteTransaction(this.transactionId, {this.done});
   @override
   List<Object?> get props => [transactionId];
 }
