@@ -195,7 +195,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   keyboardType: const TextInputType.numberWithOptions(decimal: false),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   textInputAction: TextInputAction.done,
-                  validator: validateAmount,
+                  validator: validateInitialBalance,
                 ),
                 const SizedBox(height: 16),
 

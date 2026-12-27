@@ -95,7 +95,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
 
     return BlocListener<BudgetCubit, BudgetState>(
       listener: (context, state) {
-        if (state is BudgetLoaded && _isSubmittingDone(state)) {
+        // Harus dipanggil untuk tiap state agar BudgetSaving tercatat.
+        if (_isSubmittingDone(state)) {
           Navigator.pop(context);
           showSuccessSnackbar(context, _isEdit ? 'Budget diperbarui' : 'Budget ditambahkan');
         }

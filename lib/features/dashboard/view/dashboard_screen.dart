@@ -8,6 +8,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../transactions/bloc/transaction_bloc.dart';
 import '../../transactions/bloc/transaction_event.dart';
+import '../../transactions/bloc/transaction_state.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
@@ -46,7 +47,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final user = Supabase.instance.client.auth.currentUser;
     final emailPrefix = user?.email?.split('@').first ?? 'kamu';
 
-    return Scaffold(
+    // Saldo & ringkasan basi setelah transaksi ditambah/dihapus dari mana pun.
+    return BlocListener<TransactionBloc, TransactionState>(
+      listenWhen: (_, s) => s is TransactionSubmitted || s is TransactionDeleted,
+      listener: (context, _) => context.read<DashboardCubit>().loadDashboard(),
+      child: Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: BlocConsumer<DashboardCubit, DashboardState>(
@@ -187,6 +192,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             );
           },
         ),
+      ),
       ),
     );
   }

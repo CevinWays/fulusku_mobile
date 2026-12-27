@@ -44,6 +44,11 @@ class TransactionSubmitted extends TransactionState {
   const TransactionSubmitted();
 }
 
+/// Sinyal sekali lewat setelah hapus sukses; langsung diikuti [TransactionLoaded].
+class TransactionDeleted extends TransactionState {
+  const TransactionDeleted();
+}
+
 class TransactionError extends TransactionState {
   final String message;
   const TransactionError(this.message);

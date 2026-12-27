@@ -30,6 +30,16 @@ String? validateAmount(String? value) {
   return null;
 }
 
+/// Validator saldo awal akun. Boleh kosong (dianggap 0), 0, atau negatif
+/// (utang kartu kredit), beda dengan nominal transaksi yang wajib > 0.
+String? validateInitialBalance(String? value) {
+  if (value == null || value.trim().isEmpty) return null;
+  final amount = double.tryParse(value.replaceAll('.', '').replaceAll(',', '.'));
+  if (amount == null) return 'Nominal tidak valid';
+  if (amount.abs() > 9999999999999.99) return 'Nominal terlalu besar';
+  return null;
+}
+
 /// Validator konfirmasi password (sama dengan password awal).
 String? validatePasswordMatch(String? value, String? original) {
   if (value == null || value.isEmpty) return 'Konfirmasi password wajib diisi';

@@ -86,6 +86,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     try {
       await _datasource.deleteTransaction(e.transactionId);
       _cache = _cache.where((t) => t.id != e.transactionId).toList();
+      emit(const TransactionDeleted());
       emit(TransactionLoaded(_cache));
     } catch (err) {
       emit(TransactionError('Gagal menghapus: $err'));
