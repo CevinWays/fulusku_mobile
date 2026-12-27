@@ -31,8 +31,8 @@ class ReceiptResultModel extends Equatable {
   }) {
     return ReceiptResultModel(
       merchantName: json['merchant_name'] as String?,
-      totalAmount: _toDoubleOrNull(json['total_amount']),
-      taxAmount: _toDoubleOrNull(json['tax_amount']),
+      totalAmount: _toAmountOrNull(json['total_amount']),
+      taxAmount: _toAmountOrNull(json['tax_amount']),
       transactionDate: json['transaction_date'] != null
           ? DateTime.tryParse(json['transaction_date'] as String)
           : null,
@@ -105,8 +105,8 @@ class LineItemModel extends Equatable {
       transactionId: json['transaction_id'] as int?,
       description: (json['description'] as String?) ?? '',
       quantity: _toDoubleOrNull(json['quantity']),
-      unitPrice: _toDoubleOrNull(json['unit_price']),
-      totalPrice: _toDoubleOrNull(json['total_price']) ?? 0,
+      unitPrice: _toAmountOrNull(json['unit_price']),
+      totalPrice: _toAmountOrNull(json['total_price']) ?? 0,
     );
   }
 
@@ -129,4 +129,23 @@ double? _toDoubleOrNull(dynamic value) {
   if (value is num) return value.toDouble();
   if (value is String) return double.tryParse(value);
   return null;
+}
+
+// Pemisah ribuan selalu diikuti grup 3 digit; desimal Rupiah maksimal 2 digit.
+final _idGrouped = RegExp(r'^-?\d{1,3}(\.\d{3})+(,\d{1,2})?$'); // 1.250.000,50
+final _usGrouped = RegExp(r'^-?\d{1,3}(,\d{3})+(\.\d{1,2})?$'); // 1,250,000.50
+final _idDecimal = RegExp(r'^-?\d+,\d{1,2}$'); // 12,50
+
+/// Nominal uang dari OCR. Angka JSON dipakai apa adanya; string bisa berformat
+/// Indonesia ("50.000"), koma ribuan ala printer kasir ("50,000"), atau desimal
+/// biasa ("50.00"). `double.tryParse("50.000")` saja menghasilkan 50.
+double? _toAmountOrNull(dynamic value) {
+  if (value is! String) return _toDoubleOrNull(value);
+  final s = value.replaceAll(RegExp(r'[Rr][Pp]|\s'), '');
+  if (_idGrouped.hasMatch(s)) {
+    return double.tryParse(s.replaceAll('.', '').replaceAll(',', '.'));
+  }
+  if (_usGrouped.hasMatch(s)) return double.tryParse(s.replaceAll(',', ''));
+  if (_idDecimal.hasMatch(s)) return double.tryParse(s.replaceAll(',', '.'));
+  return double.tryParse(s);
 }
