@@ -9,11 +9,7 @@ class TransactionDatasource {
   TransactionDatasource({SupabaseClient? client})
       : _client = client ?? Supabase.instance.client;
 
-  static const _selectWithRelations = '''
-*,
-categories ( id, name, type, icon, color, is_default, sort_order, user_id, created_at ),
-accounts!transactions_account_id_fkey ( id, user_id, name, type, initial_balance, currency_code, icon, color, is_active, created_at, updated_at )
-''';
+  static const _selectWithRelations = SupabaseSelects.transactionWithRelations;
 
   Future<List<TransactionModel>> getTransactions({
     DateTime? startDate,

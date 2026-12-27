@@ -11,11 +11,7 @@ class ReportDatasource {
   ReportDatasource({SupabaseClient? client})
       : _client = client ?? Supabase.instance.client;
 
-  static const _txSelect = '''
-*,
-categories ( id, name, type, icon, color, is_default, sort_order, user_id, created_at ),
-accounts!transactions_account_id_fkey ( id, user_id, name, type, initial_balance, currency_code, icon, color, is_active, created_at, updated_at )
-''';
+  static const _txSelect = SupabaseSelects.transactionWithRelations;
 
   String _fmt(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

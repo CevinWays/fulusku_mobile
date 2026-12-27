@@ -12,6 +12,21 @@ abstract class SupabaseTables {
   static const monthlyCategorySummary = 'monthly_category_summary';
 }
 
+/// Select dengan JOIN yang dibaca [TransactionModel.fromJson]. Dipakai bersama
+/// oleh daftar transaksi, dashboard, dan laporan agar detail transaksi lengkap
+/// dari layar mana pun dibuka.
+abstract class SupabaseSelects {
+  static const _account =
+      'id, user_id, name, type, initial_balance, currency_code, icon, color, is_active, created_at, updated_at';
+
+  static const transactionWithRelations = '''
+*,
+categories ( id, name, type, icon, color, is_default, sort_order, user_id, created_at ),
+accounts!transactions_account_id_fkey ( $_account ),
+destination_account:accounts!transactions_destination_account_id_fkey ( $_account )
+''';
+}
+
 /// Konstanta nama Storage bucket.
 abstract class SupabaseBuckets {
   static const receipts = 'receipts';

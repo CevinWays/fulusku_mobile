@@ -209,11 +209,11 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                   ),
                   const Divider(height: 1),
                   if (tx.type == TransType.transfer) ...[
-                    const Divider(height: 1),
                     _DetailRow(
                       label: 'Ke Akun',
                       value: tx.destinationAccount?.name ?? '—',
                     ),
+                    const Divider(height: 1),
                   ],
                   _DetailRow(
                     label: 'Catatan',

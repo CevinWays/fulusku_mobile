@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:fulusku/core/constants/enums.dart';
+import 'package:fulusku/core/models/account_model.dart';
 import 'package:fulusku/core/models/category_model.dart';
 import 'package:fulusku/core/models/transaction_model.dart';
 import 'package:fulusku/features/transactions/bloc/transaction_bloc.dart';
@@ -102,6 +103,38 @@ void main() {
       // Header renders immediately; image resolves via FutureBuilder.
       expect(find.text('Bukti Struk'), findsOneWidget);
       verify(() => datasource.getReceiptSignedUrl('user/uuid.jpg')).called(1);
+    });
+
+    testWidgets('transfer shows the destination account name', (tester) async {
+      final base = _buildTx(type: TransType.transfer);
+      AccountModel acc(int id, String name) => AccountModel(
+            id: id,
+            userId: 'u',
+            name: name,
+            type: AccountType.bankDebit,
+            initialBalance: 0,
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          );
+      final tx = TransactionModel(
+        id: base.id,
+        accountId: 1,
+        destinationAccountId: 2,
+        categoryId: base.categoryId,
+        amount: base.amount,
+        type: TransType.transfer,
+        transactionDate: base.transactionDate,
+        createdAt: base.createdAt,
+        updatedAt: base.updatedAt,
+        account: acc(1, 'BCA'),
+        destinationAccount: acc(2, 'Tunai'),
+        category: base.category,
+      );
+
+      await tester.pumpWidget(buildSubject(tx));
+
+      expect(find.text('Ke Akun'), findsOneWidget);
+      expect(find.text('Tunai'), findsOneWidget);
     });
 
     testWidgets('shows delete confirmation dialog on trash tap', (tester) async {

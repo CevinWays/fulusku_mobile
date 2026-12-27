@@ -11,7 +11,7 @@ import 'category_model.dart';
 /// Untuk transfer, [destinationAccountId] wajib diisi (selain dari [accountId]).
 ///
 /// Field [account] dan [category] di-populate saat query JOIN dengan
-/// `select('*, accounts(...), categories(*)')`.
+/// `SupabaseSelects.transactionWithRelations` ([destinationAccount] untuk transfer).
 class TransactionModel extends Equatable {
   final int id;
   final int accountId;
@@ -56,6 +56,12 @@ class TransactionModel extends Equatable {
       account = AccountModel.fromJson(json['accounts'] as Map<String, dynamic>);
     }
 
+    AccountModel? destinationAccount;
+    if (json['destination_account'] != null) {
+      destinationAccount = AccountModel.fromJson(
+          json['destination_account'] as Map<String, dynamic>);
+    }
+
     CategoryModel? category;
     if (json['categories'] != null) {
       category = CategoryModel.fromJson(json['categories'] as Map<String, dynamic>);
@@ -75,6 +81,7 @@ class TransactionModel extends Equatable {
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
       account: account,
+      destinationAccount: destinationAccount,
       category: category,
     );
   }
