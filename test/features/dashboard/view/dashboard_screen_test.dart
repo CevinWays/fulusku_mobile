@@ -73,7 +73,6 @@ void main() {
           categoryId: any(named: 'categoryId'),
           accountId: any(named: 'accountId'),
           type: any(named: 'type'),
-          limit: any(named: 'limit'),
         )).thenAnswer((_) async => [tx]);
     when(() => txDs.addTransaction(
           accountId: any(named: 'accountId'),

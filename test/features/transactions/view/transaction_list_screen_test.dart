@@ -43,7 +43,6 @@ void main() {
           categoryId: any(named: 'categoryId'),
           accountId: any(named: 'accountId'),
           type: any(named: 'type'),
-          limit: any(named: 'limit'),
         )).thenAnswer((_) => answer());
   }
 

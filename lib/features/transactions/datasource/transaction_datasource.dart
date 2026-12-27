@@ -17,7 +17,6 @@ class TransactionDatasource {
     int? categoryId,
     int? accountId,
     TransType? type,
-    int limit = 100,
   }) async {
     var query = _client.from(SupabaseTables.transactions).select(_selectWithRelations);
 
@@ -31,15 +30,23 @@ class TransactionDatasource {
     if (accountId != null) query = query.eq('account_id', accountId);
     if (type != null) query = query.eq('type', type.toDbString);
 
-    final response = await query
-        .order('transaction_date', ascending: false)
-        .order('created_at', ascending: false)
-        .limit(limit);
-
-    return (response as List)
-        .map((row) => TransactionModel.fromJson(row as Map<String, dynamic>))
-        .toList();
+    // Ambil per halaman sampai habis: satu request dipotong server di max-rows.
+    // shortcut: _pageSize harus <= max-rows project (default Supabase 1000);
+    // kalau max-rows diturunkan, turunkan juga nilai ini.
+    final result = <TransactionModel>[];
+    for (var from = 0;; from += _pageSize) {
+      final page = await query
+          .order('transaction_date', ascending: false)
+          .order('created_at', ascending: false)
+          .order('id', ascending: false) // urutan stabil antar halaman
+          .range(from, from + _pageSize - 1);
+      result.addAll((page as List)
+          .map((row) => TransactionModel.fromJson(row as Map<String, dynamic>)));
+      if (page.length < _pageSize) return result;
+    }
   }
+
+  static const _pageSize = 1000;
 
   Future<TransactionModel> addTransaction({
     required int accountId,
