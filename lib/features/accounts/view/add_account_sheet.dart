@@ -41,6 +41,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     '💵', '🏦', '💳', '📱', '💰', '🪙', '🐷', '🏧',
   ];
 
+  String? _error;
+
   bool get _isEdit => widget.existing != null;
 
   @override
@@ -69,6 +71,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       HapticFeedback.lightImpact();
       return;
     }
+    setState(() => _error = null);
     HapticFeedback.selectionClick();
     final balance = parseCurrency(_balanceController.text) ?? 0;
     final cubit = context.read<AccountCubit>();
@@ -106,9 +109,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             _isEdit ? 'Akun diperbarui' : 'Akun ditambahkan',
           );
         }
-        if (state is AccountError) {
-          showErrorSnackbar(context, state.message);
-        }
+        // Inline: snackbar root tertutup sheet modal.
+        if (state is AccountError) setState(() => _error = state.message);
       },
       child: Padding(
         padding: EdgeInsets.only(bottom: viewInsets.bottom),
@@ -270,6 +272,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     );
                   }).toList(),
                 ),
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    _error!,
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.danger),
+                  ),
+                ],
                 const SizedBox(height: 28),
 
                 // Submit

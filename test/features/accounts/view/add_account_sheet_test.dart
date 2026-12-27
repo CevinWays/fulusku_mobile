@@ -108,4 +108,22 @@ void main() {
           color: any(named: 'color'),
         )).called(1);
   });
+
+  testWidgets('save error is shown inside the sheet', (tester) async {
+    whenListen(
+      cubit,
+      Stream<AccountState>.fromIterable(
+          const [AccountSaving(), AccountError('Tidak ada koneksi.')]),
+      initialState: const AccountInitial(),
+    );
+    await pumpSheet(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+          of: find.byType(AddAccountSheet),
+          matching: find.text('Tidak ada koneksi.')),
+      findsOneWidget,
+    );
+  });
 }

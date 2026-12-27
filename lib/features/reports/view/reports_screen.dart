@@ -24,6 +24,9 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  // Tab yang datanya terakhir dimuat. Tap memicu listener dua kali, swipe
+  // sekali (tanpa indexIsChanging), jadi cukup bandingkan index-nya.
+  int _loadedTab = 0;
 
   @override
   void initState() {
@@ -31,7 +34,8 @@ class _ReportsScreenState extends State<ReportsScreen>
     _tabController = TabController(length: 3, vsync: this);
     context.read<ReportCubit>().loadDailyReport();
     _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) return;
+      if (_tabController.index == _loadedTab) return;
+      _loadedTab = _tabController.index;
       final cubit = context.read<ReportCubit>();
       final now = DateTime.now();
       switch (_tabController.index) {
