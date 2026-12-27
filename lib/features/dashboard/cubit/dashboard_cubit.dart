@@ -13,7 +13,8 @@ class DashboardCubit extends Cubit<DashboardState> {
   DashboardCubit(this._datasource) : super(const DashboardInitial());
 
   Future<void> loadDashboard() async {
-    emit(const DashboardLoading());
+    // Refresh diam-diam bila data sudah ada, agar saldo tidak diganti spinner.
+    if (state is! DashboardLoaded) emit(const DashboardLoading());
     try {
       // Parallel fetch — 7 round-trips in a single Future.wait.
       final results = await Future.wait([
@@ -53,7 +54,10 @@ class DashboardCubit extends Cubit<DashboardState> {
         budgetProgress: budgetProgress,
       ));
     } catch (e) {
+      final previous = state;
       emit(DashboardError('Gagal memuat dashboard: $e'));
+      // Refresh gagal: snackbar dari state error, lalu kembalikan data terakhir.
+      if (previous is DashboardLoaded) emit(previous);
     }
   }
 }

@@ -105,6 +105,11 @@ class _BudgetListScreenState extends State<BudgetListScreen> {
                   showErrorSnackbar(context, state.message);
                 }
               },
+              // Saving/error simpan-hapus tidak menghapus daftar terakhir; error lewat snackbar.
+              buildWhen: (prev, curr) =>
+                  curr is BudgetLoading ||
+                  curr is BudgetLoaded ||
+                  (curr is BudgetError && prev is BudgetLoading),
               builder: (context, state) {
                 if (state is BudgetLoading || state is BudgetInitial) {
                   return const Center(child: CircularProgressIndicator());
@@ -154,7 +159,15 @@ class _BudgetListScreenState extends State<BudgetListScreen> {
                     ),
                   );
                 }
-                return const SizedBox.shrink();
+                return EmptyState(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'Gagal memuat anggaran',
+                  action: ElevatedButton(
+                    onPressed: () =>
+                        context.read<BudgetCubit>().loadBudgets(year: _year, month: _month),
+                    child: const Text('Coba Lagi'),
+                  ),
+                );
               },
             ),
           ),

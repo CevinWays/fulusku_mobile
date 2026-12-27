@@ -110,6 +110,12 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
         listener: (context, state) {
           if (state is TransactionError) showErrorSnackbar(context, state.message);
         },
+        // Error/submit/delete tidak menghapus daftar terakhir; error cukup lewat snackbar.
+        // Hanya load yang gagal (Loading → Error) yang mengganti isi layar.
+        buildWhen: (prev, curr) =>
+            curr is TransactionLoading ||
+            curr is TransactionLoaded ||
+            (curr is TransactionError && prev is TransactionLoading),
         builder: (context, state) {
           if (state is TransactionLoading || state is TransactionInitial) {
             return const Center(child: CircularProgressIndicator());
@@ -170,7 +176,15 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
               ),
             );
           }
-          return const SizedBox.shrink();
+          return EmptyState(
+            icon: Icons.cloud_off_rounded,
+            title: 'Gagal memuat transaksi',
+            action: ElevatedButton(
+              onPressed: () =>
+                  context.read<TransactionBloc>().add(const LoadTransactions()),
+              child: const Text('Coba Lagi'),
+            ),
+          );
         },
       ),
     );

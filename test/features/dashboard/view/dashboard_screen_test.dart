@@ -11,6 +11,7 @@ import 'package:fulusku/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:fulusku/features/dashboard/cubit/dashboard_state.dart';
 import 'package:fulusku/features/dashboard/datasource/dashboard_datasource.dart';
 import 'package:fulusku/features/dashboard/view/dashboard_screen.dart';
+import 'package:fulusku/features/dashboard/widgets/balance_card.dart';
 import 'package:fulusku/features/transactions/bloc/transaction_bloc.dart';
 import 'package:fulusku/features/transactions/bloc/transaction_event.dart';
 import 'package:fulusku/features/transactions/datasource/transaction_datasource.dart';
@@ -121,6 +122,19 @@ void main() {
     await settle(tester);
 
     verify(() => dash.getMonthSummary()).called(1);
+  });
+
+  testWidgets('failed refresh keeps the loaded dashboard visible', (tester) async {
+    await pumpDashboard(tester);
+    expect(find.byType(BalanceCard), findsOneWidget);
+
+    when(() => dash.getAccounts()).thenThrow(Exception('offline'));
+    await tester.runAsync(
+        () => tester.element(find.byType(DashboardScreen)).read<DashboardCubit>().loadDashboard());
+    await tester.pump();
+
+    expect(find.byType(BalanceCard), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('reloads after a transaction is deleted', (tester) async {

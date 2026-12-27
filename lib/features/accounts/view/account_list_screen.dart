@@ -39,6 +39,11 @@ class _AccountListScreenState extends State<AccountListScreen> {
         listener: (context, state) {
           if (state is AccountError) showErrorSnackbar(context, state.message);
         },
+        // Saving/Saved/error simpan-hapus tidak menghapus daftar terakhir; error lewat snackbar.
+        buildWhen: (prev, curr) =>
+            curr is AccountLoading ||
+            curr is AccountLoaded ||
+            (curr is AccountError && prev is AccountLoading),
         builder: (context, state) {
           if (state is AccountLoading || state is AccountInitial) {
             return const Center(child: CircularProgressIndicator());
@@ -74,7 +79,14 @@ class _AccountListScreenState extends State<AccountListScreen> {
               ),
             );
           }
-          return const SizedBox.shrink();
+          return EmptyState(
+            icon: Icons.cloud_off_rounded,
+            title: 'Gagal memuat akun',
+            action: ElevatedButton(
+              onPressed: () => context.read<AccountCubit>().loadAccounts(),
+              child: const Text('Coba Lagi'),
+            ),
+          );
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
